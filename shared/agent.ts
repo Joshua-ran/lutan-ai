@@ -172,7 +172,8 @@ export function applyReportedFeedback(
 ): SessionAction[] {
   const report = readReportedFeedback(message);
   const last = actions.at(-1);
-  const informationAnswered = last?.kind === "confirm_observation" && !/(?:没有|没|不|尚未)(?:使用|用|确认)/.test(message) && /已(?:经)?确认.{0,14}水层|(?:当前|现在)(?:使用|用)(?:的是|是)?(?:软饵|米诺|铁板|VIB|其他拟饵)/i.test(message);
+  const evidence = feedbackEvidence(message);
+  const informationAnswered = last?.kind === "confirm_observation" && !/(?:没有|没|不|尚未)(?:使用|用|确认)/.test(evidence) && /已(?:经)?确认.{0,14}水层|(?:当前|现在)(?:使用|用)(?:的是|是)?(?:软饵|米诺|铁板|VIB|其他拟饵)/i.test(evidence);
   if (!report.outcome && !report.attempted && !report.not_attempted && !informationAnswered) return [...actions];
   const now = new Date().toISOString();
   const kind = report.kind;
@@ -213,9 +214,31 @@ export function applyReportedFeedback(
   return [...actions];
 }
 
+/** Keep aloud reports separate from conditional questions and other anglers' reports. */
+function feedbackEvidence(message: string): string {
+  const factual: string[] = [];
+  for (const sentence of message.split(/(?<=[。！？!?；;\n])/u)) {
+    let nonReport = false;
+    for (const part of sentence.split(/[，,、]/u)) {
+      const clause = part.replace(/\s+/g, "");
+      if (!clause) continue;
+      if (/^(?:如果|假设|假如|假使|要是|万一|若是?|设想)/u.test(clause) ||
+          /^(?:我?(?:朋友|同伴|同事|队友|钓友)|群友|别人|有人|他|她).{0,12}(?:说|问|提到|反馈|表示)/u.test(clause)) {
+        nonReport = true;
+        continue;
+      }
+      if (nonReport && !/^我(?:自己|刚才|这次|确实|已经|亲自|按你)/u.test(clause)) continue;
+      nonReport = false;
+      if (/[？?]$/u.test(clause) || /(?:怎么办|如何是好|会不会|是不是|能不能|要不要|可不可以|是否|有没有可能)/u.test(clause)) continue;
+      factual.push(clause);
+    }
+  }
+  return factual.join("，");
+}
+
 /** 仅识别用户明确表达的进展，不把“仍没口”自动记成已执行或失败。 */
 export function readReportedFeedback(message: string) {
-  const text = message.replace(/\s+/g, "");
+  const text = feedbackEvidence(message);
   const not_attempted = /还没(?:有)?(?:试|做|尝试|执行)|暂(?:时)?未(?:尝试|试)|尚未(?:尝试|操作)|没有照做|没按.{0,8}(?:试|做)|没(?:有)?(?:换|调整|检查)/.test(text);
   const failure = /(?:还(?:是)?|仍(?:然|旧)?|依然)(?:没有|没|无)(?:鱼口|咬口|口)|没有改善|没(?:什么)?改善|无改善|没有效果|没效果|试.{0,16}(?:没口|没有口)/.test(text);
   const success = !failure && /有(?:了)?改善|有口了|有鱼口了|有好转/.test(text);
