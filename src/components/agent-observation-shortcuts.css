@@ -1,0 +1,30 @@
+.agent-observation-shortcuts {
+  margin: 0 0 10px;
+}
+
+.agent-observation-shortcuts p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 0 0 4px;
+}
+
+.agent-observation-shortcuts strong {
+  color: #476f59;
+}
+
+.agent-observation-shortcuts .agent-answer-options {
+  margin: 0;
+}
+
+.agent-observation-shortcuts .choice:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .agent-observation-shortcuts .choice {
+    min-height: 44px;
+  }
+}

@@ -29,6 +29,15 @@ import {
 } from "../lib/agent-storage.ts";
 import { downloadJson } from "../lib/records.ts";
 import { ChoiceField, MultiChoice, Notice } from "./ui.tsx";
+import "./agent-observation-shortcuts.css";
+
+const DRAFT_LIMIT = 1200;
+const observationPhrases = ["目前没有鱼口", "看到跟饵", "疑似触碰"] as const;
+
+function appendObservation(draft: string, phrase: string): string {
+  if (draft.split(/[，。！？；、,.!?;\n]/).some((part) => part.trim() === phrase)) return draft;
+  return draft + (draft && !/[\r\n]$/.test(draft) ? "\n" : "") + phrase;
+}
 
 const clean = (context: DiagnosisInput) => ({ ...context, alias: "" });
 const isWeatherTool = (name: string) => ["get_weather", "get_weather_by_city"].includes(name);
@@ -92,6 +101,7 @@ export function AgentAssistant({
   const chatRef = useRef<HTMLDivElement>(null);
   const controller = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
   const latest = session.last_result,
     currentAction = session.actions.at(-1),
     previousAction = session.actions.at(-2);
@@ -130,6 +140,15 @@ export function AgentAssistant({
       }));
     }
   }, [input]);
+  function insertObservation(phrase: string) {
+    if (busy) return;
+    setDraft((current) => {
+      const next = appendObservation(current, phrase);
+      return next.length <= DRAFT_LIMIT ? next : current;
+    });
+    messageRef.current?.focus();
+  }
+
   function persist(next: AgentSession) {
     setSession(next);
     const stored = saveAgentSession(next);
@@ -428,14 +447,32 @@ export function AgentAssistant({
         </div>
       )}
       <form onSubmit={send} className="agent-composer">
+        <div className="agent-observation-shortcuts" role="group" aria-label="常见现场观察">
+          <p id="agent-observation-hint" className="hint"><strong>常见观察</strong><span>只填入，不发送</span></p>
+          <div className="agent-answer-options">
+            {observationPhrases.map((phrase) => (
+              <button
+                key={phrase}
+                type="button"
+                className="choice"
+                aria-describedby="agent-observation-hint"
+                disabled={busy || appendObservation(draft, phrase).length > DRAFT_LIMIT}
+                onClick={() => insertObservation(phrase)}
+              >
+                {phrase}
+              </button>
+            ))}
+          </div>
+        </div>
         <label htmlFor="agent-message" className="agent-input-label">
           现场描述或后续反馈
         </label>
         <textarea
           id="agent-message"
+          ref={messageRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          maxLength={1200}
+          maxLength={DRAFT_LIMIT}
           rows={3}
           disabled={busy}
           placeholder="例如：软饵试了半小时没口，感觉在退水。或：我换了位置，还是没口。"
