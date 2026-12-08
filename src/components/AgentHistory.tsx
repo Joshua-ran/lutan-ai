@@ -7,6 +7,7 @@ import {
   exportAgentSessions,
   readAgentSessions,
 } from "../lib/agent-storage.ts";
+import { actionReviewLabel, latestReportedAction } from "../lib/agent-review.ts";
 import { downloadJson } from "../lib/records.ts";
 import { ConfirmDialog, Notice, PanelHeading } from "./ui.tsx";
 
@@ -61,9 +62,9 @@ export function AgentHistory({
             <p className="source-note">
               {session.last_result?.answer_source === "agent"
                 ? `Agent · ${session.last_result.model_name}`
-                : "规则建议或未完成"}{" "}
-              · 最近反馈：{session.actions.at(-1)?.feedback || "暂无"}
+                : session.last_result ? "规则建议" : "尚无建议"}
             </p>
+            <SessionReview actions={session.actions} />
             <div className="record-actions">
               <button
                 className="text-button"
@@ -124,5 +125,35 @@ export function AgentHistory({
         </ConfirmDialog>
       )}
     </section>
+  );
+}
+
+function SessionReview({ actions }: { actions: AgentSession["actions"] }) {
+  const latest = latestReportedAction(actions);
+  if (!actions.length) return null;
+  return (
+    <>
+      <p className="source-note">
+        最近反馈：{latest ? <>{actionReviewLabel(latest)} · {latest.text}</> : "尚未记录"}
+      </p>
+      <details className="agent-memory">
+        <summary><strong>现场手记</strong><span>{actions.length} 条记录</span></summary>
+        <ol>
+          {actions.map((action) => (
+            <li key={action.id}>
+              <span className={`agent-memory-feedback${action.feedback_at && action.feedback === "没有改善" ? " needs-change" : ""}`}>
+                {action.feedback_at ? action.feedback : "待反馈"}
+              </span>
+              <p>
+                {action.source === "user_reported" ? "自主尝试" : action.kind === "confirm_observation" ? "观察追问" : "建议"}：{action.text}
+                {action.feedback_at && <><br />{actionReviewLabel(action)} · 反馈于 <time dateTime={action.feedback_at}>
+                  {new Date(action.feedback_at).toLocaleString("zh-CN")}
+                </time></>}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </>
   );
 }
