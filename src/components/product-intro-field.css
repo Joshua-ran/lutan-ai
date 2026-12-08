@@ -1,0 +1,37 @@
+/* Scoped to the entry cover; the rest of the application keeps its original tokens. */
+.field-intro { --field-paper:#f7f6ec; --field-ink:#193d34; --field-rule:#d7dcce; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(130px,.9fr); border:1px solid var(--field-rule); border-radius:18px; overflow:hidden; margin:0 0 18px; background:var(--field-paper); color:var(--field-ink); isolation:isolate; }
+.field-intro-copy { padding:clamp(18px,2vw,30px); align-self:center; }
+.field-overline,.field-intro-foot,.field-plate-caption { display:flex; align-items:center; }
+.field-overline { gap:9px; color:#486454; font-size:11px; font-weight:700; letter-spacing:.1em; }
+.field-overline > span { width:18px; height:4px; border-block:1px solid #57795f; transform:skewX(-28deg); }
+.field-overline i { width:1px; height:10px; background:#adb9a6; transform:rotate(20deg); }
+.field-intro .page-heading { margin:13px 0 17px; }
+.field-intro .page-heading h1 { max-width:12em; margin:0 0 8px; color:var(--field-ink); font-size:clamp(25px,2.5vw,35px); line-height:1.28; letter-spacing:-.045em; text-wrap:balance; }
+.field-intro .page-heading p { max-width:30em; color:#4e6357; font-size:13px; line-height:1.65; }
+.field-actions { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
+.field-actions > button,.field-intro-foot button { display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:44px; font:inherit; font-size:13px; font-weight:650; border:0; cursor:pointer; }
+.field-actions .field-primary { color:#fff; border-radius:9px; padding:0 14px; background:#205542; }
+.field-actions .field-primary:hover { background:#123d2f; }
+.field-actions .field-direct { padding:0 2px; color:#315849; background:transparent; }
+.field-actions .field-direct:hover,.field-intro-foot button:hover { text-decoration:underline; text-underline-offset:3px; }
+.field-intro button:focus-visible { outline:3px solid #a55d1a; outline-offset:2px; }
+.field-plate { position:relative; overflow:hidden; background:#174440; min-height:190px; }
+.field-plate svg { display:block; position:absolute; width:100%; height:100%; }
+.field-plate-caption { position:absolute; bottom:12px; right:14px; gap:6px; background:#143e36; color:#e4edd9; padding:3px 7px; border:1px solid #829e89; border-radius:3px; font-size:10px; letter-spacing:.1em; }
+.field-plate-caption i { width:12px; height:1px; background:#b6c9ad; }
+.field-intro-foot { grid-column:1/-1; justify-content:space-between; flex-wrap:wrap; gap:0 12px; padding:0 clamp(15px,2vw,28px); border-top:1px solid var(--field-rule); background:#f0f2e7; color:#4d6254; font-size:11px; }
+.field-intro-foot > span { display:inline-flex; align-items:center; gap:6px; }
+.field-intro-foot button { background:transparent; color:#315849; font-size:12px; padding:0 2px; }
+#pretrip-plan { scroll-margin-top:14px; }
+@media (max-width:650px) {
+  .field-intro { grid-template-columns:minmax(0,1fr); position:relative; }
+  .field-intro-copy { grid-area:1/1; position:relative; z-index:1; padding:18px 15px 12px; }
+  .field-intro .page-heading h1 { max-width:calc(100% - 77px); font-size:26px; }
+  .field-intro .page-heading p { max-width:calc(100% - 61px); font-size:12px; }
+  .field-intro .page-heading { margin:10px 0 9px; }
+  .field-plate { grid-area:1/1; align-self:start; justify-self:end; width:73px; height:92px; min-height:0; border-bottom-left-radius:56px; }
+  .field-plate svg { width:112%; left:-3%; }
+  .field-plate-caption { display:none; }
+  .field-actions { gap:2px 11px; }
+  .field-intro-foot { grid-row:2; }
+}
