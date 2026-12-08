@@ -23,6 +23,7 @@ import {
   ResultAnchor,
 } from "../components/ui.tsx";
 import { ProductIntro } from "../components/ProductIntro.tsx";
+import { PretripDraftCard } from "../components/PretripDraftCard.tsx";
 
 export const levelLabels = {
   稳定: "相对稳定",
@@ -41,6 +42,7 @@ export const rainLabels = { 有: "观察到降雨", 无: "未观察到", 未知:
 export function PretripPage({
   input,
   historyOrigin,
+  onRestoreDraft,
   onChange,
   result,
   busy,
@@ -50,6 +52,7 @@ export function PretripPage({
 }: {
   input: Trip;
   historyOrigin?: "regular" | "caution" | null;
+  onRestoreDraft: (draft: Pick<Trip, "water" | "fish" | "alias">) => void;
   onChange: <K extends keyof DiagnosisInput>(
     key: K,
     value: DiagnosisInput[K],
@@ -63,7 +66,7 @@ export function PretripPage({
   return (
     <div className="page-enter">
       <ProductIntro onStart={onDiagnose} />
-      <section className="panel">
+      <section className="panel" id="pretrip-plan" tabIndex={-1}>
         <PanelHeading number="01" title="创建出钓计划">
           不索取 GPS，也不需要公开自己的精确标点。
         </PanelHeading>
@@ -112,6 +115,7 @@ export function PretripPage({
               只保存在本机，请勿填写精确坐标或他人的私密钓点。
             </p>
           </div>
+          <PretripDraftCard input={input} onRestore={onRestoreDraft} />
           <ChoiceField
             label="你目前了解的水情"
             options={levelOptions}

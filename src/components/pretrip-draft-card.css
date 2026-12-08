@@ -1,0 +1,8 @@
+.pretrip-draft { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 14px 16px; margin: 14px 0 22px; background: #edf4ee; border: 1px solid #d7e4d7; border-radius: 14px; }
+.pretrip-draft__copy { min-width: 0; flex: 1 1 210px; }
+.pretrip-draft__copy strong { display: flex; align-items: center; gap: 7px; color: #194b3e; }
+.pretrip-draft__copy p { margin: 4px 0 0; color: #475e55; overflow-wrap: anywhere; }
+.pretrip-draft__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pretrip-draft__actions .button, .pretrip-draft__actions .text-button { min-height: 40px; }
+.pretrip-draft__status { flex-basis: 100%; margin: 0; color: #244c40; }
+@media (max-width: 500px) { .pretrip-draft { padding: 12px; margin-bottom: 16px; } }

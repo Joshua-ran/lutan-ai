@@ -152,6 +152,15 @@ export default function App() {
     setPretrip(null);
     navigate("pretrip");
   }
+  function restorePretripDraft(saved: Pick<Trip, "water" | "fish" | "alias">) {
+    cancel();
+    setError("");
+    pendingHistoryTrip.current = true;
+    setHistoryOrigin(null);
+    setInput({ ...defaultInput, ...saved, lures: [] });
+    setDiagnosis(null);
+    setPretrip(null);
+  }
   function adoptAgentContext(next: DiagnosisInput) {
     cancel();
     setInput((current) => ({ ...next, alias: current.alias }));
@@ -180,6 +189,7 @@ export default function App() {
         <PretripPage
           input={input}
           historyOrigin={historyOrigin}
+          onRestoreDraft={restorePretripDraft}
           onChange={update}
           result={pretrip}
           busy={busy === "pretrip"}
