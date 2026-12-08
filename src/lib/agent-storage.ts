@@ -107,3 +107,10 @@ export function exportAgentSessions(sessions: AgentSession[]) {
     sessions,
   };
 }
+
+// Starting a new trip keeps existing sessions but never resumes one implicitly.
+export function clearActiveAgentSession(): AgentState {
+  const current = readAgentSessions();
+  if (current.error || current.current_id === null) return current;
+  return write({ sessions: current.sessions, current_id: null });
+}

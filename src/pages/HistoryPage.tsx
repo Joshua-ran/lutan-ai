@@ -54,7 +54,7 @@ export function HistoryPage({
     setMessage(
       result.error ??
         (confirm === "all"
-          ? "已清空当前浏览器的全部路探 AI 记录。"
+          ? "已清空当前浏览器的尝试记录，现场会话仍保留。"
           : "已删除这条本机记录。"),
     );
   }
@@ -193,7 +193,7 @@ export function HistoryPage({
             onClick={() => setConfirm("all")}
           >
             <Trash2 size={15} />
-            清空全部记录
+            清空尝试记录
           </button>
         </div>
         <p className="hint" role="status" aria-live="polite">
@@ -206,12 +206,12 @@ export function HistoryPage({
       </Notice>
       {confirm && (
         <ConfirmDialog
-          title={confirm === "all" ? "清空全部本机记录？" : "删除这条记录？"}
+          title={confirm === "all" ? "清空本机尝试记录？" : "删除这条记录？"}
           onCancel={() => setConfirm(null)}
           onConfirm={remove}
         >
           {confirm === "all"
-            ? "这会删除当前浏览器里的全部路探 AI 记录，无法撤销。建议先导出 JSON 备份。"
+            ? "这只会删除当前浏览器的尝试记录，不会删除现场会话。操作无法撤销，建议先导出 JSON 备份。"
             : "这条记录将从当前浏览器移除，无法撤销。"}
         </ConfirmDialog>
       )}
@@ -272,7 +272,7 @@ function RecordItem({
       </details>
       <div className="record-actions">
         <button className="text-button" onClick={onReuse}>
-          沿用条件，再诊断 →
+          用此水域新建出钓计划 →
         </button>
         <button className="text-button danger-text" onClick={onDelete}>
           <Trash2 size={14} />

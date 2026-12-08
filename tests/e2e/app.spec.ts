@@ -259,7 +259,7 @@ test("存储失败会提示并保留导出功能", async ({ page }) => {
   ).toBeEnabled();
 });
 
-test("记录筛选、沿用条件再诊断与清空生效", async ({ page }) => {
+test("记录筛选、由历史新建出钓计划与清空尝试记录", async ({ page }) => {
   await page.goto("/#diagnose");
   await submitDirect(page);
   await page.getByRole("button", { name: "记录结果反馈", exact: true }).click();
@@ -267,9 +267,9 @@ test("记录筛选、沿用条件再诊断与清空生效", async ({ page }) => 
     .getByRole("button", { name: "保存到本机记录", exact: true })
     .click();
   await page.getByRole("button", { name: "查看记录 →", exact: true }).click();
-  await page
-    .getByRole("button", { name: "沿用条件，再诊断 →", exact: true })
-    .click();
+  await page.getByRole("button", { name: "用此水域新建出钓计划 →", exact: true }).click();
+  await page.getByRole("button", { name: "生成出钓参考卡", exact: true }).click();
+  await page.getByRole("button", { name: "开始作钓诊断", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "诊断结果", exact: true }),
   ).toHaveCount(0);
@@ -289,7 +289,7 @@ test("记录筛选、沿用条件再诊断与清空生效", async ({ page }) => 
   ).toBeVisible();
   await page.getByRole("button", { name: "重置筛选", exact: true }).click();
   await expect(page.locator(".record-item")).toHaveCount(2);
-  await page.getByRole("button", { name: "清空全部记录", exact: true }).click();
+  await page.getByRole("button", { name: "清空尝试记录", exact: true }).click();
   await page.getByRole("button", { name: "确认删除", exact: true }).click();
   await expect(page.locator(".record-item")).toHaveCount(0);
   await page.reload();
@@ -309,7 +309,7 @@ test("删除被浏览器拒绝时记录仍显示且说明失败", async ({ page 
       throw new DOMException("denied", "SecurityError");
     };
   });
-  await page.getByRole("button", { name: "清空全部记录", exact: true }).click();
+  await page.getByRole("button", { name: "清空尝试记录", exact: true }).click();
   await page.getByRole("button", { name: "确认删除", exact: true }).click();
   await expect(page.locator(".record-item")).toHaveCount(1);
   await expect(page.getByRole("status")).toContainText(

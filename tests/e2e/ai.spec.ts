@@ -144,9 +144,9 @@ test("AI 模式经真实本机 HTTP 协议进入页面、记录与导出，危�
     expect(JSON.stringify(snapshot)).not.toMatch(
       /e2e-test-marker|private-provider-model/,
     );
-    await page
-      .getByRole("button", { name: "沿用条件，再诊断 →", exact: true })
-      .click();
+    await page.getByRole("button", { name: "用此水域新建出钓计划 →", exact: true }).click();
+    await page.getByRole("button", { name: "生成出钓参考卡", exact: true }).click();
+    await page.getByRole("button", { name: "开始作钓诊断", exact: true }).click();
     await page.getByRole("button", { name: "明显很急", exact: true }).click();
     await generate(page);
     await expect(

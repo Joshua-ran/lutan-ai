@@ -40,6 +40,7 @@ export const rainLabels = { 有: "观察到降雨", 无: "未观察到", 未知:
 
 export function PretripPage({
   input,
+  historyOrigin,
   onChange,
   result,
   busy,
@@ -48,6 +49,7 @@ export function PretripPage({
   onRevise,
 }: {
   input: Trip;
+  historyOrigin?: "regular" | "caution" | null;
   onChange: <K extends keyof DiagnosisInput>(
     key: K,
     value: DiagnosisInput[K],
@@ -65,6 +67,14 @@ export function PretripPage({
         <PanelHeading number="01" title="创建出钓计划">
           不索取 GPS，也不需要公开自己的精确标点。
         </PanelHeading>
+        {historyOrigin && (
+          <div role="status">
+            <Notice neutral={historyOrigin === "regular"}>
+              已带入上次的水域、目标鱼和本机备注。请重新核对今天的水情、降雨和垂钓许可。
+              {historyOrigin === "caution" && " 上次记录有禁钓或危险水情，重新核实前请暂停作钓。"}
+            </Notice>
+          </div>
+        )}
         <form
           onSubmit={(event) => {
             event.preventDefault();

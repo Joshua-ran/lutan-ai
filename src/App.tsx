@@ -3,8 +3,9 @@ import { Shell, type Page } from "./components/Shell.tsx";
 import { PretripPage } from "./pages/PretripPage.tsx";
 import { DiagnosisPage } from "./pages/DiagnosisPage.tsx";
 import { HistoryPage } from "./pages/HistoryPage.tsx";
-import { readAgentSessions, selectAgentSession } from "./lib/agent-storage.ts";
+import { clearActiveAgentSession, readAgentSessions, selectAgentSession } from "./lib/agent-storage.ts";
 import type { AgentSession } from "../shared/agent.ts";
+import { startFromTripRecord } from "../shared/new-trip.ts";
 import { requestDiagnosis, requestPretrip } from "./lib/api.ts";
 import {
   defaultInput,
@@ -55,6 +56,19 @@ export default function App() {
   const [busy, setBusy] = useState<"pretrip" | "diagnose" | null>(null);
   const [error, setError] = useState("");
   const request = useRef<AbortController | null>(null);
+  const pendingHistoryTrip = useRef(false);
+  const [historyOrigin, setHistoryOrigin] = useState<"regular" | "caution" | null>(null);
+
+  const prepareNewTripDiagnosis = useCallback(() => {
+    if (!pendingHistoryTrip.current) return true;
+    const stored = clearActiveAgentSession();
+    if (stored.error) {
+      setError(`未开启新的现场会话，旧会话未改动。${stored.error}`);
+      return false;
+    }
+    pendingHistoryTrip.current = false;
+    return true;
+  }, []);
 
   const cancel = useCallback(() => {
     request.current?.abort();
@@ -62,6 +76,7 @@ export default function App() {
   }, []);
   const navigate = useCallback(
     (next: Page) => {
+      if (next === "diagnose" && !prepareNewTripDiagnosis()) return;
       cancel();
       setError("");
       setPage(next);
@@ -71,12 +86,18 @@ export default function App() {
         document.getElementById("main")?.focus({ preventScroll: true }),
       );
     },
-    [cancel],
+    [cancel, prepareNewTripDiagnosis],
   );
   useEffect(() => {
     const onHashChange = () => {
       cancel();
-      setPage(pageFromHash());
+      const next = pageFromHash();
+      if (next === "diagnose" && !prepareNewTripDiagnosis()) {
+        window.history.replaceState(null, "", "#pretrip");
+        setPage("pretrip");
+        return;
+      }
+      setPage(next);
       window.scrollTo({ top: 0, behavior: "instant" });
     };
     window.addEventListener("hashchange", onHashChange);
@@ -84,7 +105,7 @@ export default function App() {
       window.removeEventListener("hashchange", onHashChange);
       request.current?.abort();
     };
-  }, [cancel]);
+  }, [cancel, prepareNewTripDiagnosis]);
   useEffect(() => {
     document.title = `路探 AI · ${{ pretrip: "出钓前参考", diagnose: "现场作钓诊断", history: "我的记录" }[page]}`;
   }, [page]);
@@ -122,13 +143,14 @@ export default function App() {
   }
   function reuse(record: TripRecord) {
     cancel();
-    setInput({
-      ...record.diagnosis.input,
-      lures: [...record.diagnosis.input.lures],
-    });
+    const previous = record.diagnosis.input;
+    const next = startFromTripRecord(previous);
+    pendingHistoryTrip.current = true;
+    setHistoryOrigin(previous.legality === "禁止垂钓" || previous.waterlevel === "急变" || previous.flow === "很急" ? "caution" : "regular");
+    setInput(next);
     setDiagnosis(null);
     setPretrip(null);
-    navigate("diagnose");
+    navigate("pretrip");
   }
   function adoptAgentContext(next: DiagnosisInput) {
     cancel();
@@ -139,7 +161,11 @@ export default function App() {
   function resumeAgent(session: AgentSession) {
     const result = selectAgentSession(session.id);
     if (result.error) return result.error;
-    adoptAgentContext(session.context);
+    pendingHistoryTrip.current = false;
+    setHistoryOrigin(null);
+    setInput({ ...session.context, alias: "", lures: [...session.context.lures] });
+    setDiagnosis(null);
+    setPretrip(null);
     navigate("diagnose");
     return null;
   }
@@ -153,6 +179,7 @@ export default function App() {
       {page === "pretrip" && (
         <PretripPage
           input={input}
+          historyOrigin={historyOrigin}
           onChange={update}
           result={pretrip}
           busy={busy === "pretrip"}
